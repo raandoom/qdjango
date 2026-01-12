@@ -87,15 +87,15 @@ void tst_QDjangoUrlResolver::initTestCase()
 {
     urlHelper = new tst_QDjangoUrlHelper;
     urlSub = new QDjangoUrlResolver;
-    QVERIFY(urlSub->set(QRegExp(QLatin1String("^$")), urlHelper, "_q_index"));
-    QVERIFY(urlSub->set(QRegExp(QLatin1String("^test/$")), urlHelper, "_q_test"));
+    QVERIFY(urlSub->set(QRegularExpression(QLatin1String("^$")), urlHelper, "_q_index"));
+    QVERIFY(urlSub->set(QRegularExpression(QLatin1String("^test/$")), urlHelper, "_q_test"));
 
     urlResolver = new QDjangoUrlResolver;
-    QVERIFY(urlResolver->set(QRegExp(QLatin1String("^$")), this, "_q_index"));
-    QVERIFY(urlResolver->set(QRegExp(QLatin1String("^test/$")), this, "_q_noArgs"));
-    QVERIFY(urlResolver->set(QRegExp(QLatin1String("^test/([0-9]+)/$")), this, "_q_oneArg"));
-    QVERIFY(urlResolver->set(QRegExp(QLatin1String("^test/([0-9]+)/([a-z]+)/$")), this, "_q_twoArgs"));
-    QVERIFY(urlResolver->include(QRegExp(QLatin1String("^recurse/")), urlSub));
+    QVERIFY(urlResolver->set(QRegularExpression(QLatin1String("^$")), this, "_q_index"));
+    QVERIFY(urlResolver->set(QRegularExpression(QLatin1String("^test/$")), this, "_q_noArgs"));
+    QVERIFY(urlResolver->set(QRegularExpression(QLatin1String("^test/([0-9]+)/$")), this, "_q_oneArg"));
+    QVERIFY(urlResolver->set(QRegularExpression(QLatin1String("^test/([0-9]+)/([a-z]+)/$")), this, "_q_twoArgs"));
+    QVERIFY(urlResolver->include(QRegularExpression(QLatin1String("^recurse/")), urlSub));
 }
 
 void tst_QDjangoUrlResolver::testRespond_data()

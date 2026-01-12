@@ -19,6 +19,7 @@
 #include <QMetaProperty>
 #include <QSqlDriver>
 #include <QStringList>
+#include <QRegularExpression>
 
 #include "QDjango.h"
 #include "QDjangoMetaModel.h"
@@ -713,7 +714,7 @@ void QDjangoMetaModel::setForeignKey(QObject *model, const char *name, QObject *
         return;
 
     // store the new pointer and update the foreign key
-    model->setProperty(prop + "_ptr", qVariantFromValue(value));
+    model->setProperty(prop + "_ptr", QVariant::fromValue(value));
     if (value) {
         const QDjangoMetaModel foreignMeta = QDjango::metaModel(d->foreignFields[prop]);
         model->setProperty(prop + "_id", value->property(foreignMeta.primaryKey()));
@@ -739,7 +740,7 @@ void QDjangoMetaModel::load(QObject *model, const QVariantList &properties, int 
         QString fkS(fkName);
         if ( relatedFields.contains(fkS) )
         {
-            QStringList nsl = relatedFields.filter(QRegExp("^" + fkS + "__")).replaceInStrings(QRegExp("^" + fkS + "__"),"");
+            QStringList nsl = relatedFields.filter(QRegularExpression("^" + fkS + "__")).replaceInStrings(QRegularExpression("^" + fkS + "__"),"");
             QObject *object = model->property(fkName + "_ptr").value<QObject*>();
             if (object)
             {

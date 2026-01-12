@@ -63,7 +63,7 @@ void tst_QDjangoHttpResponse::testStatusCode_data()
     QTest::newRow("400") << int(400) << QString("Bad Request");
     QTest::newRow("401") << int(401) << QString("Authorization Required");
     QTest::newRow("403") << int(403) << QString("Forbidden");
-    QTest::newRow("403") << int(404) << QString("Not Found");
+    QTest::newRow("404") << int(404) << QString("Not Found");
     QTest::newRow("405") << int(405) << QString("Method Not Allowed");
     QTest::newRow("500") << int(500) << QString("Internal Server Error");
     QTest::newRow("501") << int(501) << QString();

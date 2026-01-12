@@ -26,7 +26,6 @@
 class QDjangoHttpRequest;
 class QDjangoHttpResponse;
 class QDjangoUrlResolverPrivate;
-class QRegExp;
 
 /** \brief The QDjangoUrlResolver class maps incoming HTTP requests to handlers.
  *
@@ -40,8 +39,8 @@ public:
     QDjangoUrlResolver(QObject *parent = 0);
     ~QDjangoUrlResolver();
 
-    bool include(const QRegExp &path, QDjangoUrlResolver *urls);
-    bool set(const QRegExp &path, QObject *receiver, const char *member);
+    bool include(const QRegularExpression &path, QDjangoUrlResolver *urls);
+    bool set(const QRegularExpression &path, QObject *receiver, const char *member);
     QString reverse(QObject *receiver, const char *member, const QVariantList &args = QVariantList()) const;
 
 public slots:
@@ -52,5 +51,18 @@ private:
     friend class QDjangoUrlResolverPrivate;
 };
 
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 12, 0))
+#include <QRegularExpression>
+#endif
+
+inline static QString anchoredPattern(const QString& pattern) {
+    const QString& anchored =
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 12, 0))
+        QRegularExpression::anchoredPattern(pattern);
+#else
+        QString("\\A%1\\z").arg(pattern);
+#endif
+    return anchored;
+}
 
 #endif

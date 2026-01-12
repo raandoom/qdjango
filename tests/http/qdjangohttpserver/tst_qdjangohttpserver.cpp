@@ -59,8 +59,8 @@ void tst_QDjangoHttpServer::cleanupTestCase()
 void tst_QDjangoHttpServer::initTestCase()
 {
     httpServer = new QDjangoHttpServer;
-    httpServer->urls()->set(QRegExp(QLatin1String("^$")), this, "_q_index");
-    httpServer->urls()->set(QRegExp(QLatin1String("^internal-server-error$")), this, "_q_error");
+    httpServer->urls()->set(QRegularExpression(QLatin1String("^$")), this, "_q_index");
+    httpServer->urls()->set(QRegularExpression(QLatin1String("^internal-server-error$")), this, "_q_error");
     QCOMPARE(httpServer->serverAddress(), QHostAddress(QHostAddress::Null));
     QCOMPARE(httpServer->serverPort(), quint16(0));
     QCOMPARE(httpServer->listen(QHostAddress::LocalHost, 8123), true);

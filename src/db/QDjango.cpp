@@ -126,11 +126,24 @@ bool QDjangoQuery::exec()
 {
     if (globalDebugEnabled) {
         qDebug() << "SQL query" << lastQuery();
-        QMapIterator<QString, QVariant> i(boundValues());
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+        const QVariantList& bv = boundValues();
+        const QStringList& bn = boundValueNames();
+#else
+        const QMap<QString,QVariant>& bm = boundValues();
+        const QVariantList& bv = bm.values();
+        const QStringList& bn = bm.keys();
+#endif
+        QListIterator<QVariant> i(bv);
+        size_t index = 0;
         while (i.hasNext()) {
-            i.next();
-            qDebug() << "SQL   " << i.key().toLatin1().data() << "="
-                     << i.value().toString().toLatin1().data();
+            QString name = bn.value(index);
+            if (name.isEmpty()) {
+                name = QString(":%1").arg(index);
+            }
+            qDebug() << "SQL   " << name.toLatin1().data() << "="
+                     << i.next().toString().toLatin1().data();
+            index++;
         }
     }
     if (!QSqlQuery::exec()) {

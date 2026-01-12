@@ -235,8 +235,8 @@ void tst_QDjangoFastCgiServer::cleanup()
 void tst_QDjangoFastCgiServer::init()
 {
     server = new QDjangoFastCgiServer;
-    server->urls()->set(QRegExp(QLatin1String(QLatin1String("^$"))), this, "_q_index");
-    server->urls()->set(QRegExp(QLatin1String("^internal-server-error$")), this, "_q_error");
+    server->urls()->set(QRegularExpression(QLatin1String(QLatin1String("^$"))), this, "_q_index");
+    server->urls()->set(QRegularExpression(QLatin1String("^internal-server-error$")), this, "_q_error");
 }
 
 void tst_QDjangoFastCgiServer::testAbort()
@@ -429,7 +429,7 @@ void tst_QDjangoFastCgiServer::testLocal()
 
     const QString name("/tmp/qdjangofastcgi.socket");
     QCOMPARE(server->listen(name), true);
-    
+
     QLocalSocket socket;
     socket.connectToServer(name);
 

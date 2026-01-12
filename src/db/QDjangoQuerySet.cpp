@@ -19,6 +19,7 @@
 #include <QDebug>
 #include <QSqlDriver>
 #include <QSqlRecord>
+#include <QRegularExpression>
 
 #include "QDjango.h"
 #include "QDjango_p.h"
@@ -120,7 +121,7 @@ QStringList QDjangoCompiler::fieldNames(bool recurse, const QStringList *fields,
         QString fkS(fkName);
         if ( (fields != 0) && (fields->contains(fkS) ) )
         {
-            QStringList nsl = fields->filter(QRegExp("^" + fkS + "__")).replaceInStrings(QRegExp("^" + fkS + "__"),"");
+            QStringList nsl = fields->filter(QRegularExpression("^" + fkS + "__")).replaceInStrings(QRegularExpression("^" + fkS + "__"),"");
             columns += fieldNames(recurse, &nsl, &metaForeign, pathPrefix + QString::fromLatin1(fkName), nullableForeign);
         }
 

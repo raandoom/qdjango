@@ -73,18 +73,27 @@ void tst_Auth::loadFixtures()
     User foo;
     foo.setUsername("foouser");
     foo.setPassword("foopass");
+    foo.setFirstName("foofirstname");
+    foo.setLastName("foolastname");
+    foo.setEmail("fooemail");
     foo.setLastLogin(QDateTime(QDate(2010, 6, 1), QTime(10, 5, 14)));
     QCOMPARE(foo.save(), true);
 
     User bar;
     bar.setUsername("baruser");
     bar.setPassword("barpass");
+    bar.setFirstName("barfirstname");
+    bar.setLastName("barlastname");
+    bar.setEmail("baremail");
     bar.setLastLogin(QDateTime(QDate(2010, 6, 1), QTime(10, 6, 31)));
     QCOMPARE(bar.save(), true);
 
     User wiz;
     wiz.setUsername("wizuser");
     wiz.setPassword("wizpass");
+    wiz.setFirstName("wizfirstname");
+    wiz.setLastName("wizlastname");
+    wiz.setEmail("wizemail");
     wiz.setLastLogin(QDateTime(QDate(2010, 6, 1), QTime(10, 7, 18)));
     QCOMPARE(wiz.save(), true);
 
@@ -101,6 +110,9 @@ void tst_Auth::create()
     User user;
     user.setUsername("foouser");
     user.setPassword("foopass");
+    user.setFirstName("foofirstname");
+    user.setLastName("foolastname");
+    user.setEmail("fooemail");
     user.setLastLogin(QDateTime(QDate(2010, 6, 1), QTime(10, 5, 14)));
     QCOMPARE(user.save(), true);
     QCOMPARE(users.all().size(), 1);
@@ -145,6 +157,9 @@ void tst_Auth::create()
     User user2;
     user2.setUsername("baruser");
     user2.setPassword("barpass");
+    user2.setFirstName("barfirstname");
+    user2.setLastName("barlastname");
+    user2.setEmail("baremail");
     user2.setLastLogin(QDateTime(QDate(2010, 6, 1), QTime(10, 6, 31)));
     QCOMPARE(user2.save(), true);
     QCOMPARE(users.all().size(), 2);
@@ -167,6 +182,9 @@ void tst_Auth::remove()
     User user;
     user.setUsername("foouser");
     user.setPassword("foopass");
+    user.setFirstName("foofirstname");
+    user.setLastName("foolastname");
+    user.setEmail("fooemail");
 
     QCOMPARE(user.save(), true);
     QCOMPARE(users.all().size(), 1);
@@ -349,6 +367,9 @@ void tst_Auth::limit()
         User user;
         user.setUsername(QString("foouser%1").arg(i));
         user.setPassword(QString("foopass%1").arg(i));
+        user.setFirstName(QString("foofirstname%1").arg(i));
+        user.setLastName(QString("foolastname%1").arg(i));
+        user.setEmail(QString("fooemail%1").arg(i));
         QCOMPARE(user.save(), true);
     }
 
@@ -398,6 +419,9 @@ void tst_Auth::subLimit()
         User user;
         user.setUsername(QString("foouser%1").arg(i));
         user.setPassword(QString("foopass%1").arg(i));
+        user.setFirstName(QString("foofirstname%1").arg(i));
+        user.setLastName(QString("foolastname%1").arg(i));
+        user.setEmail(QString("fooemail%1").arg(i));
         QCOMPARE(user.save(), true);
     }
 
@@ -669,6 +693,9 @@ void tst_Auth::testRelated()
         User user;
         user.setUsername("foouser");
         user.setPassword("foopass");
+        user.setFirstName("foofirstname");
+        user.setLastName("foolastname");
+        user.setEmail("fooemail");
         QCOMPARE(user.save(), true);
         userPk = user.pk();
 
@@ -718,6 +745,9 @@ void tst_Auth::filterRelated()
         User user;
         user.setUsername("foouser");
         user.setPassword("foopass");
+        user.setFirstName("foofirstname");
+        user.setLastName("foolastname");
+        user.setEmail("fooemail");
         QCOMPARE(user.save(), true);
         userPk = user.pk();
 
@@ -749,6 +779,9 @@ void tst_Auth::testGroups()
     User user;
     user.setUsername("foouser");
     user.setPassword("foopass");
+    user.setFirstName("foofirstname");
+    user.setLastName("foolastname");
+    user.setEmail("fooemail");
     QCOMPARE(user.save(), true);
 
     Group group;

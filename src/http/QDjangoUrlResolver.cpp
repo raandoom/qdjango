@@ -17,7 +17,7 @@
 
 #include <QMetaMethod>
 #include <QMetaObject>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include "QDjangoHttpController.h"
@@ -33,7 +33,7 @@ public:
     {
     }
 
-    QRegExp path;
+    QRegularExpression path;
     QObject *receiver;
     QByteArray member;
     QDjangoUrlResolver *urls;
@@ -52,20 +52,21 @@ QDjangoHttpResponse* QDjangoUrlResolverPrivate::respond(const QDjangoHttpRequest
 {
     QList<QDjangoUrlResolverRoute>::const_iterator it;
     for (it = routes.constBegin(); it != routes.constEnd(); ++it) {
-        if (it->urls && it->path.indexIn(path) == 0) {
+        if (it->urls && it->path.match(path).hasMatch()) {
+            QRegularExpressionMatch m = it->path.match(path);
             // try recursing
-            QString subPath = path.mid(it->path.capturedTexts().first().size());
+            QString subPath = path.mid(m.capturedTexts().first().size());
             QDjangoHttpResponse *response = it->urls->d->respond(request, subPath);
             if (response)
                 return response;
-        } else if (it->receiver && it->path.exactMatch(path)) {
+        } else if (it->receiver && QRegularExpression(anchoredPattern(it->path.pattern())).match(path).hasMatch()) {
             // collect arguments
-            QStringList caps = it->path.capturedTexts();
+            QStringList caps = QRegularExpression(anchoredPattern(it->path.pattern())).match(path).capturedTexts();
             caps.takeFirst();
             QList<QGenericArgument> args;
-            args << Q_ARG(QDjangoHttpRequest, request);
+            args << QArgument<QDjangoHttpRequest>(QT_STRINGIFY(QDjangoHttpRequest), request);
             for (int i = 0; i < caps.size(); ++i) {
-                args << Q_ARG(QString, caps[i]);
+                args << QArgument<QString>(QT_STRINGIFY(QString), caps[i]);
             }
             while (args.size() < 10) {
                 args << QGenericArgument();
@@ -73,7 +74,7 @@ QDjangoHttpResponse* QDjangoUrlResolverPrivate::respond(const QDjangoHttpRequest
 
             QDjangoHttpResponse *response = 0;
             if (!QMetaObject::invokeMethod(it->receiver, it->member.constData(), Qt::DirectConnection,
-                    Q_RETURN_ARG(QDjangoHttpResponse*, response),
+                    QReturnArgument<QDjangoHttpResponse*>(QT_STRINGIFY(QDjangoHttpResponse*), response),
                     args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9])
                 || !response) {
                 return QDjangoHttpController::serveInternalServerError(request);
@@ -110,14 +111,16 @@ QString QDjangoUrlResolverPrivate::reverse(QObject *receiver, const char *member
             // replace parameters
             QVariantList arguments(args);
             int pos = 0;
-            QRegExp rx(QLatin1String("\\([^)]+\\)"));
-            while ((pos = rx.indexIn(path, pos)) != -1) {
+            static QRegularExpression rx(QLatin1String("\\([^)]+\\)"));
+            QRegularExpressionMatch m;
+            while ((m = rx.match(path, pos)).hasMatch()) {
                 if (arguments.isEmpty()) {
                     qWarning("Too few arguments for '%s'", member);
                     return QString();
                 }
+                pos = m.capturedStart();
                 const QString str = arguments.takeFirst().toString();
-                path.replace(pos, rx.matchedLength(), str);
+                path.replace(pos, m.capturedLength(), str);
                 pos += str.size();
             }
             if (!arguments.isEmpty()) {
@@ -150,7 +153,7 @@ QDjangoUrlResolver::~QDjangoUrlResolver()
 
 /** Adds a URL mapping for the given \a path.
  */
-bool QDjangoUrlResolver::set(const QRegExp &path, QObject *receiver, const char *member)
+bool QDjangoUrlResolver::set(const QRegularExpression &path, QObject *receiver, const char *member)
 {
     Q_ASSERT(receiver);
     Q_ASSERT(member);
@@ -189,7 +192,7 @@ bool QDjangoUrlResolver::set(const QRegExp &path, QObject *receiver, const char 
 
 /** Adds a URL mapping for the given \a path.
  */
-bool QDjangoUrlResolver::include(const QRegExp &path, QDjangoUrlResolver *urls)
+bool QDjangoUrlResolver::include(const QRegularExpression &path, QDjangoUrlResolver *urls)
 {
     Q_ASSERT(urls);
 

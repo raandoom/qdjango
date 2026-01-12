@@ -22,6 +22,7 @@
 #include <QMetaObject>
 #include <QMetaProperty>
 #include <QUrl>
+#include <QRegularExpression>
 
 #include "QDjango.h"
 #include "QDjangoQuerySet.h"
@@ -109,15 +110,17 @@ static QVariant evaluate(const QString &input, const QVariantMap &context)
 
 static QString substitute(const QString &input, const QVariantMap &context)
 {
-    QRegExp valRx("\\{\\{ +([a-z_\\.]+) +\\}\\}");
+    static QRegularExpression valRx("\\{\\{ +([a-z_\\.]+) +\\}\\}");
 
     QString output;
     int pos = 0;
     int lastPos = 0;
-    while ((pos = valRx.indexIn(input, lastPos)) != -1) {
+    QRegularExpressionMatch m;
+    while ((m = valRx.match(input, lastPos)).hasMatch()) {
+        pos = m.capturedStart();
         output += input.mid(lastPos, pos - lastPos);
-        lastPos = pos + valRx.matchedLength();
-        output += evaluate(valRx.cap(1), context).toString();
+        lastPos = pos + m.capturedLength();
+        output += evaluate(m.captured(1), context).toString();
     }
     output += input.mid(lastPos);
     return output;
@@ -128,15 +131,17 @@ typedef QPair<bool, QString> Node;
 static QList<Node> tokenize(const QString &input)
 {
     QList<Node> output;
-    QRegExp tagRx("\\{% +([^%]+) +%\\}");
+    static QRegularExpression tagRx("\\{% +([^%]+) +%\\}");
     int pos = 0;
     int lastPos = 0;
-    while ((pos = tagRx.indexIn(input, lastPos)) != -1) {
+    QRegularExpressionMatch m;
+    while ((m = tagRx.match(input, lastPos)).hasMatch()) {
+        pos = m.capturedStart();
         if (pos > lastPos)
             output << qMakePair(false, input.mid(lastPos, pos - lastPos));
 
-        lastPos = pos + tagRx.matchedLength();
-        output << qMakePair(true, tagRx.cap(1));
+        lastPos = pos + m.capturedLength();
+        output << qMakePair(true, m.captured(1));
     }
     output << qMakePair(false, input.mid(lastPos));
     return output;
@@ -169,8 +174,8 @@ QString renderTemplate(const QString &name, const QVariantMap &context);
 
 static QString render(const QList<Node> &nodes, const QVariantMap &context)
 {
-    QRegExp forRx("for ([a-z_]+) in ([a-z_\\.]+)");
-    QRegExp includeRx("include \"([^\"]+)\"");
+    static QRegularExpression forRx(anchoredPattern("for ([a-z_]+) in ([a-z_\\.]+)"));
+    static QRegularExpression includeRx(anchoredPattern("include \"([^\"]+)\""));
 
     QString output;
     for (int i = 0; i < nodes.size(); ++i) {
@@ -184,12 +189,13 @@ static QString render(const QList<Node> &nodes, const QVariantMap &context)
                 if (endPos < 0)
                     return output;
                 i = endPos;
-            } else if (forRx.exactMatch(node.second)) {
+            } else if (forRx.match(node.second).hasMatch()) {
+                QRegularExpressionMatch m = forRx.match(node.second);
                 const int endPos = findBalancing(nodes, "endfor", i++);
                 if (endPos < 0)
                     return output;
 
-                const QVariantList list = evaluate(forRx.cap(2), context).toList();
+                const QVariantList list = evaluate(m.captured(2), context).toList();
                 QVariantMap forLoop;
                 int counter0 = 0;
                 foreach (const QVariant &val, list) {
@@ -199,7 +205,7 @@ static QString render(const QList<Node> &nodes, const QVariantMap &context)
                         forLoop.insert("first", true);
 
                     QVariantMap subContext = context;
-                    subContext.insert(forRx.cap(1), val);
+                    subContext.insert(m.captured(1), val);
                     subContext.insert("forloop", forLoop);
                     output += render(nodes.mid(i, endPos - i), subContext);
                     counter0++;
@@ -212,11 +218,12 @@ static QString render(const QList<Node> &nodes, const QVariantMap &context)
                     return output;
 
                 bool isTrue = false;
-                QRegExp ifRx("if ([a-z_\\.]+) (!=|==) \"([^\"]*)\"");
-                if (ifRx.exactMatch(node.second)) {
-                    const QVariant value = evaluate(ifRx.cap(1), context);
-                    const QString op = ifRx.cap(2);
-                    const QString opValue = ifRx.cap(3);
+                static QRegularExpression ifRx(anchoredPattern("if ([a-z_\\.]+) (!=|==) \"([^\"]*)\""));
+                QRegularExpressionMatch m = ifRx.match(node.second);
+                if (m.hasMatch()) {
+                    const QVariant value = evaluate(m.captured(1), context);
+                    const QString op = m.captured(2);
+                    const QString opValue = m.captured(3);
                     if ((op == "==" && value.toString() == opValue) ||
                         (op == "!=" && value.toString() != opValue)) {
                         isTrue = true;
@@ -232,8 +239,9 @@ static QString render(const QList<Node> &nodes, const QVariantMap &context)
                     output += render(nodes.mid(elsePos, endPos - elsePos), context);
                 }
                 i = endPos;
-            } else if (includeRx.exactMatch(node.second)) {
-                output += renderTemplate(":/templates/" + includeRx.cap(1), context);
+            } else if (includeRx.match(node.second).hasMatch()) {
+                QRegularExpressionMatch m = includeRx.match(node.second);
+                output += renderTemplate(":/templates/" + m.captured(1), context);
             }
         } else {
             output += substitute(node.second, context);
@@ -281,10 +289,10 @@ ModelAdmin::ModelAdmin(ModelAdminFetcher *fetcher, QObject *parent)
     d = new ModelAdminPrivate;
     d->modelFetcher = fetcher;
     d->urlResolver = new QDjangoUrlResolver(this);
-    d->urlResolver->set(QRegExp("^$"), this, "changeList");
-    d->urlResolver->set(QRegExp("^add/$"), this, "addForm");
-    d->urlResolver->set(QRegExp("^([0-9]+)/"), this, "changeForm");
-    d->urlResolver->set(QRegExp("^([0-9]+)/delete/"), this, "deleteForm");
+    d->urlResolver->set(QRegularExpression("^$"), this, "changeList");
+    d->urlResolver->set(QRegularExpression("^add/$"), this, "addForm");
+    d->urlResolver->set(QRegularExpression("^([0-9]+)/"), this, "changeForm");
+    d->urlResolver->set(QRegularExpression("^([0-9]+)/delete/"), this, "deleteForm");
 }
 
 ModelAdmin::~ModelAdmin()
@@ -470,18 +478,18 @@ void usage()
 
 void AdminController::setupUrls(QDjangoUrlResolver *urls)
 {
-    urls->set(QRegExp("^$"), this, "index");
-    urls->set(QRegExp("^static/admin/(.+)$"), this, "staticFiles");
+    urls->set(QRegularExpression("^$"), this, "index");
+    urls->set(QRegularExpression("^static/admin/(.+)$"), this, "staticFiles");
 
     ModelAdmin *groupAdmin = new ModelAdmin(new ModelAdminFetcherImpl<Group>);
     groupAdmin->setChangeFields(QList<QByteArray>() << "name");
     groupAdmin->setListFields(QList<QByteArray>() << "name");
-    urls->include(QRegExp("^group/"), groupAdmin->urls());
+    urls->include(QRegularExpression("^group/"), groupAdmin->urls());
 
     ModelAdmin *userAdmin = new ModelAdmin(new ModelAdminFetcherImpl<User>);
     userAdmin->setChangeFields(QList<QByteArray>() << "username" << "email" << "first_name" << "last_name");
     userAdmin->setListFields(QList<QByteArray>() << "username" << "email" << "first_name" << "last_name");
-    urls->include(QRegExp("^user/"), userAdmin->urls());
+    urls->include(QRegularExpression("^user/"), userAdmin->urls());
 }
 
 int main(int argc, char* argv[])
